@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <title>ETIQUETA NUTRIÇÃO</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin-top: 2px;
+      margin-left: 2px;
+      margin-right: 2px;
+      margin-bottom: 2px;
+    }
+
+    label,
+    input,
+    button {
+      font-size: 20px;
+    }
+
+    /* CSS para impressão: */
+
+    @media screen {
+      .logo, .imagem-coluna, #coluna2, #coluna3 {display: none;}
+      
+    }
+    @media print {
+
+      /* DEFINE TAMANHO DO PAPEL DA ETIQUETA */
+      @page {
+        size: 105mm 35mm;
+        margin: 0;
+
+      
+      }
+
+      /* Esconder elementos desnecessários */
+      h1,
+      title,
+      form,
+      #botao-imprimir,
+      .logo2 {
+        display: none;
+      }
+@media print {
+      .imagem-coluna {
+        page-break-after: avoid;
+        page-break-before: auto;
+      }
+    }
+      /* Layout de três colunas */ 
+      #container-resultado {
+        display: flex;
+        justify-content: center;
+        margin: 0;
+        gap: 10px;
+      } 
+
+      /* Estilo de cada coluna */
+      .coluna{
+        overflow: hidden;
+        border: 1px solid black;
+        width: 190px;
+        height: 120px;
+        border-radius: 2%;
+
+      }
+      
+
+      /* Estilo dos campos */
+      #produtodesc {
+        width: 20vw;
+        height: 3vw;
+        /*border: 1px solid black;*/
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: min(4vw, 12px);
+        font-style: bold;
+        text-align: left;
+        line-height: 1.2;
+        position: relative;
+        top: -60px;
+        left: 20px;
+      }
+
+    
+      .imagem-coluna {
+      width: 25px;
+      position: relative;
+      top: 12px;
+      left: -40px;
+      }
+
+
+
+        /* ESTILO VALIDADE */
+        #cimd {
+        /* border: 1px solid black; */
+        width: 23vw;
+        height: 4vw;
+        font-size: 8px;
+        position: relative;
+        top: -10px;
+        left: 0px;
+        text-align: left;
+        margin: 0;
+        white-space: nowrap;
+      }
+
+
+      #datahora{
+        /*border: 1px solid black;*/ 
+        width: 23vw;
+        height: 2vw;
+        font-size: 8px;
+        position: relative;
+        left: 0px;
+        top: -10px;
+        text-align: left;
+        margin: 1px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <center>
+    <img class="logo2" src="logo2.png">
+    <h1>PRODUTOS NUTRIÇÃO</h1>
+
+    <!-- Campo para digitar o produto e botão de busca -->
+    <form onsubmit="return false;">
+      <label for="inputDescricao">Qual produto deseja imprimir?</label><br>
+      <input type="text" id="inputDescricao" placeholder="Buscar aqui..." list="listaProdutos" />
+      <datalist id="listaProdutos"></datalist>
+      <button id="btnBuscar">Buscar</button>
+    </form>
+
+    <!-- Local onde as informações do produto serão exibidas -->
+    <div id="container-resultado">
+      <p>HOSPITAL MONTE KLINIKUM | NUTRIÇÃO </p>
+    </div>
+
+    <!-- Botão para imprimir as informações encontradas -->
+    <button id="botao-imprimir" style="margin-top: 10px;">Imprimir</button>
+
+    <script>
+      /***********************************************************
+       * 1. CSV embutido em uma variável (caso seja sempre o mesmo)
+       ***********************************************************/
+      const csvData = `
+descricao, validade
+LEITE LIQUIDO INTEGRAL,
+LEITE LIQUIDO DESNATADO,
+LEITE LIQUIDO ZERO LACTOSE,
+LEITE LIQUIDO DE SOJA,
+LEITE LIQUIDO DE AVEIA,
+CHÁ DE CAMOMILA,
+CHÁ DE ERVA DOCE,
+CHÁ DE CAPIM SANTO,
+CHÁ DE HORTELÃ,
+CAFÉ,
+CAFÉ DESCAFEINADO,
+ACHOCOLOTADO,
+SUCO NATURAL DE LARANJA,
+SUCO DA POLPA DE ACEROLA,
+SUCO DA POLPA DE MARACUJÁ,
+SUCO DE POLPA DE MANGA,
+SUCO DE POLPA MIX DE FRUTAS, 
+COQUETEL DE FRUTAS S/ LEITE,
+COQUETEL LAXATIVO S/ LEITE,
+PAPA DE BANANA,
+PAPA DE MAÇÃ,
+PAPA DE PERA,
+PAPA DE MAMÃO,
+ABACAXI PICADO,
+MANGA PICADA,
+MAMÃO PICADO,
+MELÃO PICADO,
+MELANCIA PICADA,
+ABACAXI COZIDO,
+MAÇÃ COZIDA,
+PERA COZIDA,
+BANANA COZIDA,
+PERA INTEIRA,
+UVA INTEIRA,
+MAÇÃ INTEIRA,
+LARANJA INTEIRA,
+LIMÃO INTEIRO, 
+BANANA INTEIRA,
+MAMÃO PAPAYA INTEIRO,
+MINGAU DE AMIDO,
+MINGAU DE AVEIA, 
+MINGAU DE MUCILON, 
+MINGAU DE FARINHA LACTEA, 
+QUEIJO COALHO, 
+QUEIJO MUSSARELA, 
+QUEIJO ZERO LACTOSE,
+PRESUNTO,
+MARGARINA COM SAL,
+SALAME,
+BOLO FOFO,
+BOLO MOLE,
+PÃO DE FORMA COMUM,
+PÃO DE FORMA INTEGRAL, 
+PÃO CARIOCA COMUM,
+PÃO CARIOCA INTEGRAL,
+PÃO SOVADO,
+PÃO DE QUEIJO, 
+CUSCUZ, 
+TAPIOCA SIMPLES,
+TAPIOCA COM OVO,
+TAPIOCA COM QUEIJO, 
+TAPIOCA COM FRANGO, 
+TAPIOCA COM CARNE, 
+SANDUICHE DE QUEIJO,
+SANDUICHE MISTO,
+SANDUICHE COM OVO,
+SANDUICHE COM FRANGO,
+SANDUICHE COM CARNE,
+SALADA DE FRUTAS, 
+PIPOCA, 
+TORTA DE FRANGO,
+QUICHE,
+PÃO DE ALHO,
+BRUSQUETA,
+SANDUICHE NATURAL, 
+MISTO QUENTE, 
+FEIJÃO COM SAL,
+FEIJÃO SEM SAL,
+CALDO DE FEIJÃO COM SAL,
+CALDO DE FEIJÃO SEM SAL,
+ARROZ (PAPA),
+ARROZ SEM SAL,
+ARROZ BRANCO, 
+ARROZ COLORIDO, 
+ARROZ INTEGRAL, 
+MACARRÃO PARAFUSO, 
+MACARRÃO ESPAGUETE,
+LASANHA DE FRANGO, 
+LASANHA BOLONHESA, 
+LASANHA DE FRIOS,
+SOPA INTEIRA DE CARNE,
+SOPA INTEIRA DE FRANGO, 
+SOPA INTEIRA DE FEIJÃO,
+SOPA INTEIRA DE LEGUMES,
+SOPA INTEIRA DE PEIXE,
+SOPA PASSADA DE CARNE, 
+SOPA PASSADA DE FRANGO, 
+SOPA PASSADA DE LEGUMES,
+SOPA PASSADA DE PEIXE,
+SOPA PASSADA DE FEIJÃO,
+CALDO LIQUIDO DE CARNE, 
+CALDO LIQUIDO DE FRANGO, 
+CALDO LIQUIDO DE LEGUMES,
+MOLHO SHOYO,
+MOLHO TÁRTARO,
+MOLHO DE LIMÃO, 
+MOLHO DE LARANJA,
+MOLHO DE MANGA, 
+MOLHO VERDE,
+MOLHO DE ERVAS,
+MOLHO BRANCO,
+MOLHO DE TOMATE,
+MOLHO MADEIRA,
+MOLHO DE MANGA, 
+MOLHO DE MOSTARDA, 
+MOLHO ROSÊ, 
+SALADA CRUA DE ALFACE C/TOMATE,
+SALADA CRUA DE ALFACE C/ BETERRABA,
+SALADA CRUA DE ALFACE C/ PEPINO,
+SALADA CRUA DE ALFACE C/REPOLHO,
+SALADA CRUA DE ALFACE C/CENOURA,
+SALADA CRUA DE REPOLHO C/CENOURA,
+MIX DE FOLHAS, 
+SALADA COZIDA DE CENOURA,
+SALADA COZIDA DE BETERRABA, 
+SALADA COZIDA DE BATATA INGLESA,
+SALADA COZIDA DE BATATA DOCE, 
+SALADA COZIDA DE ABOBORA,
+SALADA COZIDA DE ABOBRINHA,
+SALADA COZIDA DE CHUCHU,
+SALADA COZIDA DE BROCOLIS,
+SALADA COZIDA DE COUVE-FLOR,
+SALADA COZIDA DE MACAXEIRA, 
+PUDIM,
+BOLO C/ CALDA,
+BRIGADEIRO, 
+MOUSSE DE MARACUJÁ,
+MOUSSE DE LIMÃO, 
+PAVÊ DE BISCOITO, 
+TORTA DE BOMBOM,
+BROWNIE, 
+DOCE DE BANANA,
+SURPRESA DE UVA,
+DELICIA DE ABACAXI,
+BOLO DE TRAVESSA,
+AZEITE DE OLIVA,
+VINAGRE,
+MOLHO DE PIMENTA, 
+OVO COZIDO SEM SAL,
+OVO FRITO SEM SAL, 
+OVO MEXIDO SEM SAL
+
+`;
+
+      // Função simples para "parsear" CSV
+      function parseCSV(text) {
+        const lines = text.trim().split(/\r?\n/);
+        return lines.map(line => line.split(','));
+      }
+
+      // Converte csvData para um array de arrays
+      const produtos = parseCSV(csvData);
+
+      // A primeira linha é o cabeçalho
+      const cabecalho = produtos[0];
+      // As demais linhas são dados
+      const linhasDados = produtos.slice(1);
+
+      // Índice da coluna "descricao" no CSV
+      const indiceDescricao = cabecalho.indexOf('descricao');
+
+      // Referências aos elementos da página
+      const inputDescricao = document.getElementById('inputDescricao');
+      const listaProdutos = document.getElementById('listaProdutos');
+      const btnBuscar = document.getElementById('btnBuscar');
+      const containerResultado = document.getElementById('container-resultado');
+      const botaoImprimir = document.getElementById('botao-imprimir');
+
+      // Se não achar a coluna "descricao", avisa (caso o CSV seja diferente)
+      if (indiceDescricao === -1) {
+        containerResultado.innerHTML = '<p>Não foi possível encontrar a coluna "descricao" no CSV.</p>';
+      }
+
+      /**
+       * Atualiza as sugestões no <datalist> de acordo com o que está sendo digitado
+       */
+      function atualizarSugestoes(filtro) {
+        // Limpa as opções atuais
+        listaProdutos.innerHTML = '';
+
+        if (!filtro) return; // Se o usuário apagou tudo, não mostra nada
+
+        // Cria um conjunto (para evitar duplicadas)
+        const sugestoes = new Set();
+
+        // Percorre as linhas e verifica se a descrição bate com o filtro (parcial)
+        for (const linha of linhasDados) {
+          const descProduto = linha[indiceDescricao];
+          if (descProduto.toLowerCase().includes(filtro.toLowerCase())) {
+            sugestoes.add(descProduto);
+          }
+        }
+
+        // Cria até um certo limite de opções para não ficar enorme
+        let cont = 0;
+        const MAX_SUGESTOES = 10;
+        for (const sugestao of sugestoes) {
+          if (cont >= MAX_SUGESTOES) break;
+          const option = document.createElement('option');
+          option.value = sugestao;
+          listaProdutos.appendChild(option);
+          cont++;
+        }
+      }
+
+      /**
+       * Função para formatar a data e hora atual
+       */
+      function formatarDataHora() {
+        const data = new Date();
+        const dia = String(data.getDate()).padStart(2, '0');
+        const mes = String(data.getMonth() + 1).padStart(2, '0'); // Mês começa do 0
+        const ano = data.getFullYear();
+        const horas = String(data.getHours()).padStart(2, '0');
+        const minutos = String(data.getMinutes()).padStart(2, '0');
+        return `${dia}/${mes}/${ano} ${horas}:${minutos}`;
+      }
+
+      /**
+       * Faz a busca exata pelo produto digitado e exibe o resultado
+       */
+      function buscarProduto(descricaoBuscada) {
+        containerResultado.innerHTML = '';
+
+        if (!descricaoBuscada) {
+          containerResultado.innerHTML = '<p>Digite uma descrição para buscar.</p>';
+          return;
+        }
+
+        let produtoEncontrado = null;
+        for (const linha of linhasDados) {
+          const descProduto = linha[indiceDescricao].toLowerCase();
+          if (descProduto === descricaoBuscada.toLowerCase()) {
+            produtoEncontrado = linha;
+            break;
+          }
+        }
+
+        if (produtoEncontrado) {
+          // Monta o HTML de resultado para uma coluna
+          let htmlColuna = '';
+          for (let i = 0; i < cabecalho.length; i++) {
+            htmlColuna += `
+        <p id="produtodesc"> ${produtoEncontrado[i]}</p>
+      `;
+          }
+
+          /* Adicionando a imagem na coluna */
+          const imagem = ` <img src="logo.png" class="imagem-coluna"> `;
+
+          // Adiciona a data e hora atual
+          const dataHora = `<p id="datahora"><b>F:.</b> ${formatarDataHora()}</p>`;
+
+          // Cria três colunas com o mesmo conteúdo
+          const htmlResultado = `
+      <div class="coluna" id="coluna1">
+        ${imagem} 
+        ${htmlColuna}
+        ${dataHora}
+        <p id="cimd"> <b>V.</b>: CONSUMO IMEDIATO </p>
+      </div>
+
+      <div class="coluna" id="coluna2">
+         ${imagem}
+        ${htmlColuna}
+        ${dataHora}
+        <p id="cimd"> <b>V:.</b> CONSUMO IMEDIATO </p>
+      </div>
+
+      <div class="coluna" id="coluna3">
+        ${imagem}
+        ${htmlColuna}
+        ${dataHora}
+        <p id="cimd"><b>V.:</b> CONSUMO IMEDIATO </p>
+      </div>
+    `;
+
+          // Insere o conteúdo no container
+          containerResultado.innerHTML = htmlResultado;
+        } else {
+          containerResultado.innerHTML = `<p>Nenhum produto encontrado com a descrição: ${descricaoBuscada}</p>`;
+        }
+      }
+
+      // EVENTOS
+
+      // 1. Ao digitar no campo, atualiza as sugestões
+      inputDescricao.addEventListener('input', () => {
+        atualizarSugestoes(inputDescricao.value);
+      });
+
+      // 2. Ao clicar no botão "Buscar", faz a busca
+      btnBuscar.addEventListener('click', () => {
+        buscarProduto(inputDescricao.value.trim());
+      });
+
+      // 3. Ao clicar no botão "Imprimir", chama o diálogo de impressão
+      botaoImprimir.addEventListener('click', () => {
+        window.print();
+      });
+    </script>
+  </center>
+</body>
+
+</html>
